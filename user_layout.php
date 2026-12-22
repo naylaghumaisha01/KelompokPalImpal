@@ -60,8 +60,8 @@ function home_url(array $u): string {
     return "index.html?view=home&user=" . urlencode($u["username"]);
 }
 
-const ICON_PERSON = '<svg viewBox="0 0 100 70" width="84" height="60" fill="none" stroke="#3F7F5A" stroke-width="7"><circle cx="50" cy="20" r="14"/><path d="M12 68c0-22 17-31 38-31s38 9 38 31"/></svg>';
-const ICON_GEAR = '<svg viewBox="0 0 24 24" width="72" height="72" fill="none" stroke="#3F7F5A" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
+const ICON_PERSON = '<svg viewBox="0 0 100 70" width="84" height="60" fill="none" stroke="#2F6B4A" stroke-width="7"><circle cx="50" cy="20" r="14"/><path d="M12 68c0-22 17-31 38-31s38 9 38 31"/></svg>';
+const ICON_GEAR = '<svg viewBox="0 0 24 24" width="72" height="72" fill="none" stroke="#2F6B4A" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
 
 function ui_head(string $title): void { ?>
 <!DOCTYPE html>
@@ -73,11 +73,33 @@ function ui_head(string $title): void { ?>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
 <style>
-  :root{--cream:#EFE8D0;--cream-dark:#E2DABC;--mint:#BFD8B8;--green:#3B8F62;--green-dark:#2F7A52;--text:#2F6B4A;--muted:#6E9A7E;--red:#A62B2B}
+  :root{--cream:#F4EED5;--cream-dark:#E2DABC;--mint:#BFD8B8;--green:#3B8F62;--green-dark:#2F7A52;--text:#344B3B;--muted:#55665A;--red:#A62B2B}
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:'Inter',sans-serif;background:var(--cream);color:var(--text);min-height:100vh}
+  body{
+    font-family:'Inter',Arial,sans-serif;
+    background-color:#F4EED5;
+    background-image:
+      radial-gradient(ellipse 9px 17px at 28px 28px, transparent 62%, rgba(117,132,94,0.20) 66%, transparent 73%),
+      radial-gradient(ellipse 8px 15px at 78px 75px, transparent 62%, rgba(117,132,94,0.16) 66%, transparent 73%),
+      radial-gradient(ellipse 13px 8px at 105px 25px, transparent 62%, rgba(117,132,94,0.12) 66%, transparent 73%);
+    background-size:120px 105px;
+    background-attachment:fixed;
+    color:var(--text);
+    min-height:100vh;
+  }
   .app{max-width:440px;margin:0 auto;min-height:100vh;position:relative;padding-bottom:40px}
-  @media (min-width:600px){body{background:#e6dfc4}.app{background:var(--cream);box-shadow:0 10px 40px rgba(0,0,0,.12)}}
+  @media (min-width:600px){
+    body{background-color:#E8E2C8}
+    .app{
+      background-color:#F4EED5;
+      background-image:
+        radial-gradient(ellipse 9px 17px at 28px 28px, transparent 62%, rgba(117,132,94,0.20) 66%, transparent 73%),
+        radial-gradient(ellipse 8px 15px at 78px 75px, transparent 62%, rgba(117,132,94,0.16) 66%, transparent 73%),
+        radial-gradient(ellipse 13px 8px at 105px 25px, transparent 62%, rgba(117,132,94,0.12) 66%, transparent 73%);
+      background-size:120px 105px;
+      box-shadow:0 10px 40px rgba(0,0,0,.12);
+    }
+  }
   a{color:inherit;text-decoration:none}
 
   /* header hijau bermotif garis kontur + tab krem berisi ikon */
@@ -87,17 +109,17 @@ function ui_head(string $title): void { ?>
       var(--mint)}
   .hero .back{position:absolute;left:18px;top:18px;font-size:22px;color:#2b4a39;line-height:1}
   .hero .badge{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:180px;height:112px;
-      background:var(--cream);border-radius:90px 90px 0 0;display:grid;place-items:center;padding-top:14px}
+      background-color:#F4EED5;border-radius:90px 90px 0 0;display:grid;place-items:center;padding-top:14px}
   .hero.logo-hero{height:150px;display:grid;place-items:center;text-align:center}
   .logo{font-family:'Playfair Display',serif;font-style:italic;color:var(--green);font-size:42px;line-height:1;text-shadow:1px 3px 3px rgba(0,0,0,.15)}
   .logo span{font-style:normal;font-weight:600}
   .tagline{font-family:'Playfair Display',serif;font-size:9px;color:var(--green);margin-top:6px}
 
   .wrap{padding:0 40px}
-  .title{font-size:22px;font-weight:700;color:#5f8f73;margin:26px 0 14px}
-  .list a,.list .item{font-size:13px;display:flex;justify-content:space-between;align-items:center;padding:11px 0;font-size:13px;font-weight:600;color:#6B9A7F;border:0;background:none;width:100%;font-family:inherit;cursor:pointer;text-align:left}
-  .list a::after{content:"›";font-size:18px;color:#6B9A7F}
-  .list a:hover{color:var(--green-dark)}
+  .title{font-size:22px;font-weight:700;color:#2F6B4A;margin:26px 0 14px}
+  .list a,.list .item{font-size:13px;display:flex;justify-content:space-between;align-items:center;padding:11px 0;font-weight:600;color:#2F6B4A;border:0;background:none;width:100%;font-family:inherit;cursor:pointer;text-align:left}
+  .list a::after{content:"›";font-size:18px;color:#2F6B4A}
+  .list a:hover{color:var(--green)}
   .btn-red{display:block;margin:34px auto 0;min-width:150px;padding:11px 28px;border-radius:20px;border:none;background:var(--red);color:#fff;font:600 12px 'Inter',sans-serif;cursor:pointer;box-shadow:0 4px 8px rgba(0,0,0,.2)}
   .btn-green{display:block;margin:22px auto 0;min-width:150px;padding:11px 28px;border-radius:20px;border:none;background:#3B8F62;color:#fff;font:600 12px 'Inter',sans-serif;cursor:pointer;box-shadow:0 4px 8px rgba(0,0,0,.2);text-align:center}
   .btn-green:hover{background:var(--green-dark)}
@@ -115,7 +137,7 @@ function ui_head(string $title): void { ?>
 
   /* form */
   label{display:block;font-size:12px;font-weight:500;margin:14px 0 5px 6px}
-  input,select{width:100%;height:42px;border:1px solid var(--green);border-radius:21px;background:transparent;padding:0 18px;font:13px 'Inter',sans-serif;color:var(--text);outline:none}
+  input,select{width:100%;height:42px;border:1px solid var(--green);border-radius:21px;background:rgba(255,255,255,.35);padding:0 18px;font:13px 'Inter',sans-serif;color:var(--text);outline:none}
   input:focus,select:focus{box-shadow:0 0 0 2px rgba(59,143,98,.25)}
   .row{display:flex;gap:12px}.row>div{flex:1}
 
@@ -143,8 +165,16 @@ function ui_head(string $title): void { ?>
 
   /* ===== DESKTOP: layout dua kolom (panel hijau kiri + konten kanan), seperti halaman login ===== */
   @media (min-width:900px){
-    body{background:var(--cream)}
-    .app{max-width:none;box-shadow:none;padding:0;display:grid;grid-template-columns:minmax(360px,40%) 1fr;grid-template-rows:auto 1fr}
+    body{
+      background-color:#F4EED5;
+      background-image:
+        radial-gradient(ellipse 9px 17px at 28px 28px, transparent 62%, rgba(117,132,94,0.20) 66%, transparent 73%),
+        radial-gradient(ellipse 8px 15px at 78px 75px, transparent 62%, rgba(117,132,94,0.16) 66%, transparent 73%),
+        radial-gradient(ellipse 13px 8px at 105px 25px, transparent 62%, rgba(117,132,94,0.12) 66%, transparent 73%);
+      background-size:120px 105px;
+      background-attachment:fixed;
+    }
+    .app{max-width:none;box-shadow:none;padding:0;background:none;display:grid;grid-template-columns:minmax(360px,40%) 1fr;grid-template-rows:auto 1fr}
     .hero,.hero.logo-hero{grid-column:1;grid-row:1 / span 3;position:sticky;top:0;height:100vh;
         border-radius:0 140px 140px 0 / 0 180px 180px 0;display:grid;place-items:center}
     .hero .back{left:32px;top:30px;font-size:30px}
@@ -154,9 +184,9 @@ function ui_head(string $title): void { ?>
     .hero.logo-hero .tagline{font-size:15px;margin-top:14px}
     .flash{grid-column:2;margin:28px 64px 0;max-width:640px;justify-self:center;width:calc(100% - 128px);font-size:14px}
     .wrap{grid-column:2;width:100%;max-width:760px;margin:0 auto;padding:48px 64px;align-self:center}
-    .title{font-size:38px;margin:0 0 22px}
-    .list a,.list .item,.list label.item{font-size:17px;padding:16px 0;border-bottom:1px solid rgba(47,107,74,.14)}
-    .list a::after{font-size:24px}
+    .title{font-size:38px;margin:0 0 22px;color:#2F6B4A}
+    .list a,.list .item,.list label.item{font-size:17px;padding:16px 0;border-bottom:1px solid rgba(47,107,74,.14);color:#2F6B4A}
+    .list a::after{font-size:24px;color:#2F6B4A}
     .switch{width:48px;height:26px}.switch span::before{width:20px;height:20px;top:3px;left:3px}
     .switch input:checked+span::before{transform:translateX(22px)}
     .btn-red,.btn-green{font-size:15px;padding:14px 36px;min-width:200px;border-radius:26px}
@@ -178,12 +208,12 @@ function ui_head(string $title): void { ?>
   /* ===== BOTTOM NAV (Settings | Home | Profile) dengan bulatan hijau tua yang berpindah ===== */
   .app{padding-bottom:110px}
   .bnav{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;width:min(360px,calc(100% - 32px));height:50px;
-      border-radius:25px;background:#5A9A78;display:grid;grid-template-columns:repeat(3,1fr);
+      border-radius:25px;background:#2F6B4A;display:grid;grid-template-columns:repeat(3,1fr);
       box-shadow:0 4px 12px rgba(0,0,0,.2);z-index:50}
   .bnav a{position:relative;z-index:1;display:grid;place-items:center;height:50px}
   .bnav svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
   .bnav .pill{position:absolute;top:5px;left:calc(100% / 3 * (var(--i, 1) + .5) - 20px);width:40px;height:40px;border-radius:50%;
-      background:#2F6B4A;transition:left .35s cubic-bezier(.4,0,.2,1);z-index:0}
+      background:#477F5D;transition:left .35s cubic-bezier(.4,0,.2,1);z-index:0}
 </style>
 </head>
 <body>
@@ -212,14 +242,14 @@ function ui_nav(int $active, array $u): void {
   var nav = document.getElementById('bnav'), pill = document.getElementById('pill');
   var cur = +nav.dataset.active, from = cur;
   try { var p = sessionStorage.getItem('navPrev'); if (p !== null && p !== '') from = +p; sessionStorage.setItem('navPrev', cur); } catch(e) {}
-  pill.style.setProperty('--i', from);                       // mulai dari posisi sebelumnya
+  pill.style.setProperty('--i', from);
   requestAnimationFrame(function(){ requestAnimationFrame(function(){ pill.style.setProperty('--i', cur); }); });
   nav.querySelectorAll('a').forEach(function(a){
     a.addEventListener('click', function(e){
       var i = +a.dataset.i;
       if (i === cur) { e.preventDefault(); window.scrollTo({top:0, behavior:'smooth'}); return; }
       e.preventDefault();
-      pill.style.setProperty('--i', i);                      // bulatan pindah dulu, baru buka halaman
+      pill.style.setProperty('--i', i);
       try { sessionStorage.setItem('navPrev', i); } catch(err) {}
       setTimeout(function(){ location.href = a.href; }, 280);
     });
