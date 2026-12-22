@@ -24,6 +24,11 @@ function aman($nilai) {
     return htmlspecialchars((string)$nilai, ENT_QUOTES, "UTF-8");
 }
 
+// 1 rumus default otomatis (Mifflin-St Jeor)
+const DEFAULT_NAMA_RUMUS = "BMR Mifflin-St Jeor";
+const DEFAULT_RUMUS      = "(10*berat)+(6.25*tinggi)-(5*usia)+(5*gender)-(161*(1-gender))";
+const DEFAULT_DESKRIPSI  = "Kebutuhan kalori dasar harian otomatis berdasarkan berat (kg), tinggi (cm), usia (tahun), dan gender (Male = 1, Female = 0).";
+
 /*
  * Evaluator rumus yang aman (tanpa eval).
  * Mendukung: angka, + - * / ( ), minus unary, dan variabel:
@@ -180,13 +185,36 @@ $stmt->bind_param("i", $trainerID);
 $stmt->execute();
 $rumusList = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 
-// Simulasi: data contoh untuk menguji semua rumus
-$sim = [
-    "berat"  => max(0, (float)($_GET["berat"]  ?? 70)),
-    "tinggi" => max(0, (float)($_GET["tinggi"] ?? 170)),
-    "usia"   => max(0, (float)($_GET["usia"]   ?? 25)),
-    "gender" => (($_GET["gender"] ?? "1") === "0") ? 0 : 1,
-];
+// Simulasi: kosong di awal, baru dihitung jika data valid
+$adaSimulasi = isset($_GET["berat"], $_GET["tinggi"], $_GET["usia"], $_GET["gender"])
+    && $_GET["berat"] !== "" && $_GET["tinggi"] !== "" && $_GET["usia"] !== "" && $_GET["gender"] !== "";
+
+$sim = null;
+$simError = "";
+
+if ($adaSimulasi) {
+    $berat  = (float)$_GET["berat"];
+    $tinggi = (float)$_GET["tinggi"];
+    $usia   = (float)$_GET["usia"];
+    $gender = $_GET["gender"];
+
+    if ($berat < 20 || $berat > 300) {
+        $simError = "Berat badan harus antara 20 sampai 300 kg.";
+    } elseif ($tinggi < 50 || $tinggi > 250) {
+        $simError = "Tinggi badan harus antara 50 sampai 250 cm.";
+    } elseif ($usia < 5 || $usia > 120) {
+        $simError = "Usia harus antara 5 sampai 120 tahun.";
+    } elseif ($gender !== "0" && $gender !== "1") {
+        $simError = "Silakan pilih gender yang valid.";
+    } else {
+        $sim = [
+            "berat"  => $berat,
+            "tinggi" => $tinggi,
+            "usia"   => $usia,
+            "gender" => (int)$gender,
+        ];
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -195,244 +223,68 @@ $sim = [
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Rumus Kalori | CaloriMate</title>
 <style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
+* { margin: 0; padding: 0; box-sizing: border-box; }
 
 body {
     font-family: Arial, sans-serif;
     background-color: #F4EED5;
     background-image:
-        radial-gradient(
-            ellipse 9px 17px at 28px 28px,
-            transparent 62%,
-            rgba(117, 132, 94, 0.20) 66%,
-            transparent 73%
-        ),
-        radial-gradient(
-            ellipse 8px 15px at 78px 75px,
-            transparent 62%,
-            rgba(117, 132, 94, 0.16) 66%,
-            transparent 73%
-        ),
-        radial-gradient(
-            ellipse 13px 8px at 105px 25px,
-            transparent 62%,
-            rgba(117, 132, 94, 0.12) 66%,
-            transparent 73%
-        );
+        radial-gradient(ellipse 9px 17px at 28px 28px, transparent 62%, rgba(117, 132, 94, 0.20) 66%, transparent 73%),
+        radial-gradient(ellipse 8px 15px at 78px 75px, transparent 62%, rgba(117, 132, 94, 0.16) 66%, transparent 73%),
+        radial-gradient(ellipse 13px 8px at 105px 25px, transparent 62%, rgba(117, 132, 94, 0.12) 66%, transparent 73%);
     background-size: 120px 105px;
     background-attachment: fixed;
     color: #344B3B;
 }
 
-.layout {
-    display: flex;
-    min-height: 100vh;
-}
+.layout { display: flex; min-height: 100vh; }
+.sidebar { width: 240px; background: #2F6B4A; color: white; padding: 30px 20px; flex-shrink: 0; }
+.logo { font-size: 25px; font-weight: bold; margin-bottom: 45px; }
+.sidebar p { font-size: 12px; opacity: 0.7; margin: 20px 10px; }
+.sidebar a { display: block; color: white; text-decoration: none; padding: 13px 15px; border-radius: 8px; margin-bottom: 8px; }
+.sidebar a:hover, .sidebar a.active { background: #477F5D; }
+.main { flex: 1; padding: 35px; min-width: 0; }
+.topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; gap: 15px; }
+.logout { background: #2F6B4A; color: white; padding: 11px 20px; border-radius: 8px; text-decoration: none; }
+.card { background: white; padding: 25px; border-radius: 14px; margin-bottom: 25px; box-shadow: 0 3px 12px rgba(0,0,0,0.05); }
+.card h2 { margin-bottom: 20px; color: #2F6B4A; }
 
-.sidebar {
-    width: 240px;
-    background: #2F6B4A;
-    color: white;
-    padding: 30px 20px;
-    flex-shrink: 0;
-}
-
-.logo {
-    font-size: 25px;
-    font-weight: bold;
-    margin-bottom: 45px;
-}
-
-.sidebar p {
-    font-size: 12px;
-    opacity: 0.7;
-    margin: 20px 10px;
-}
-
-.sidebar a {
-    display: block;
-    color: white;
-    text-decoration: none;
-    padding: 13px 15px;
-    border-radius: 8px;
-    margin-bottom: 8px;
-}
-
-.sidebar a:hover,
-.sidebar a.active {
-    background: #477F5D;
-}
-
-.main {
-    flex: 1;
-    padding: 35px;
-    min-width: 0;
-}
-
-.topbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 30px;
-    gap: 15px;
-}
-
-.logout {
-    background: #2F6B4A;
-    color: white;
-    padding: 11px 20px;
-    border-radius: 8px;
-    text-decoration: none;
-}
-
-.card {
-    background: white;
-    padding: 25px;
-    border-radius: 14px;
-    margin-bottom: 25px;
-    box-shadow: 0 3px 12px rgba(0,0,0,0.05);
-}
-
-.card h2 {
-    margin-bottom: 20px;
-    color: #2F6B4A;
-}
-
-input, textarea {
+input, textarea, select {
     width: 100%;
     padding: 12px;
     border: 1px solid #ccc;
     border-radius: 7px;
     margin: 8px 0 16px;
     font-family: Arial, sans-serif;
+    background: white;
 }
-
-textarea {
-    min-height: 90px;
-    resize: vertical;
-}
-
-label {
-    font-weight: bold;
-    font-size: 14px;
-}
-
-.btn {
-    border: none;
-    padding: 11px 17px;
-    border-radius: 7px;
-    cursor: pointer;
-    text-decoration: none;
-    display: inline-block;
-    font-size: 14px;
-}
-
-.primary {
-    background: #2F6B4A;
-    color: white;
-}
-
-.edit {
-    background: #E9EFD9;
-    color: #2F6B4A;
-}
-
-.delete {
-    background: #FBE5E1;
-    color: #B43D30;
-}
-
-.cancel {
-    background: #eee;
-    color: #333;
-    margin-left: 5px;
-}
-
-.message {
-    background: #E9EFD9;
-    padding: 14px;
-    border-radius: 8px;
-    margin-bottom: 20px;
-}
-
-.program {
-    border: 1px solid #eee;
-    border-radius: 10px;
-    padding: 20px;
-    margin-bottom: 15px;
-}
-
-.program h3 {
-    color: #2F6B4A;
-    margin-bottom: 10px;
-}
-
-.program p {
-    line-height: 1.6;
-    margin-bottom: 10px;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-}
-
-.info {
-    color: #777;
-    font-size: 13px;
-    margin-bottom: 15px;
-}
-
-.actions {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-}
-
-.actions form {
-    display: inline;
-}
-
-.empty {
-    color: #777;
-    padding: 15px 0;
-}
-
-@media(max-width: 700px) {
-    .layout {
-        flex-direction: column;
-    }
-
-    .sidebar {
-        width: 100%;
-    }
-
-    .main {
-        padding: 20px;
-    }
-}
-
-.hint { font-size: 12px; color: #777; margin: -8px 0 16px; }
-.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
-.search { display: flex; gap: 8px; margin-bottom: 18px; }
-.search input { margin: 0; }
-.table-wrap { overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; font-size: 14px; }
-th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid #eee; }
-th { color: #2F6B4A; font-size: 13px; }
-.badge { background: #E9EFD9; color: #2F6B4A; padding: 3px 9px; border-radius: 20px; font-size: 12px; }
-.muted { color: #999; font-size: 12px; }
+label { font-weight: bold; font-size: 14px; }
+.btn { border: none; padding: 11px 17px; border-radius: 7px; cursor: pointer; text-decoration: none; display: inline-block; font-size: 14px; }
+.primary { background: #2F6B4A; color: white; }
+.edit { background: #E9EFD9; color: #2F6B4A; }
+.delete { background: #FBE5E1; color: #B43D30; }
+.cancel { background: #eee; color: #333; margin-left: 5px; }
+.message { background: #E9EFD9; padding: 14px; border-radius: 8px; margin-bottom: 20px; }
+.message.err { background: #FBE5E1; color: #B43D30; }
+.program { border: 1px solid #eee; border-radius: 10px; padding: 20px; margin-bottom: 15px; }
+.program h3 { color: #2F6B4A; margin-bottom: 10px; }
+.program p { line-height: 1.6; margin-bottom: 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.info { color: #777; font-size: 13px; margin-bottom: 15px; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .actions form { display: inline; }
-.btn-sm { padding: 7px 12px; font-size: 13px; }
-@media(max-width: 700px) { .grid2 { grid-template-columns: 1fr; } }
-
+.empty { color: #777; padding: 15px 0; }
+.hint { font-size: 12px; color: #55665A; margin: -8px 0 16px; line-height: 1.5; }
 .formula { font-family: Consolas, monospace; background: #F4F7EC; padding: 10px 12px; border-radius: 7px; margin-bottom: 10px; overflow-wrap: anywhere; font-size: 13px; }
 .hasil { color: #2F6B4A; font-weight: bold; margin-bottom: 10px; }
 .hasil.err { color: #B43D30; }
-select { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 7px; margin: 8px 0 16px; font-family: Arial, sans-serif; background: white; }
-.grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-@media(max-width: 700px) { .grid4 { grid-template-columns: 1fr 1fr; } }
+.grid4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+
+@media(max-width: 700px) {
+    .layout { flex-direction: column; }
+    .sidebar { width: 100%; }
+    .main { padding: 20px; }
+    .grid4 { grid-template-columns: 1fr; }
+}
 </style>
 </head>
 <body>
@@ -478,23 +330,20 @@ select { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 7px;
 
                 <label>Nama Rumus</label>
                 <input type="text" name="namaRumus" maxlength="100"
-                       placeholder="Contoh: BMR Mifflin-St Jeor"
-                       value="<?= aman($editData["namaRumus"] ?? "") ?>" required>
+                       value="<?= aman($editData["namaRumus"] ?? DEFAULT_NAMA_RUMUS) ?>" required>
 
                 <label>Rumus</label>
                 <input type="text" name="formulaExpression" maxlength="255"
-                       placeholder="(10*berat)+(6.25*tinggi)-(5*usia)+(5*gender)-(161*(1-gender))"
-                       value="<?= aman($editData["formulaExpression"] ?? "") ?>" required>
+                       value="<?= aman($editData["formulaExpression"] ?? DEFAULT_RUMUS) ?>" required>
                 <p class="hint">
-                    Variabel: <b>berat</b> (kg), <b>tinggi</b> (cm), <b>usia</b> (tahun),
-                    <b>gender</b> (laki-laki = 1, perempuan = 0).
-                    Operator: + - * / dan tanda kurung.
+                    Sudah terisi otomatis dengan rumus standar <b>BMR Mifflin-St Jeor</b>.
+                    Tinggal klik <b>Tambah Rumus</b>, atau ubah manual memakai variabel:
+                    <b>berat</b> (kg), <b>tinggi</b> (cm), <b>usia</b> (tahun), <b>gender</b> (Male = 1, Female = 0).
                 </p>
 
                 <label>Deskripsi (opsional)</label>
                 <input type="text" name="deskripsi" maxlength="255"
-                       placeholder="Contoh: Perkiraan kebutuhan kalori dasar per hari"
-                       value="<?= aman($editData["deskripsi"] ?? "") ?>">
+                       value="<?= aman($editData["deskripsi"] ?? DEFAULT_DESKRIPSI) ?>">
 
                 <button type="submit" class="btn primary">
                     <?= $editData ? "Simpan Perubahan" : "Tambah Rumus" ?>
@@ -507,25 +356,37 @@ select { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 7px;
 
         <section class="card">
             <h2>Simulasi Data Pengguna</h2>
+
+            <?php if ($simError !== ""): ?>
+                <div class="message err"><?= aman($simError) ?></div>
+            <?php endif; ?>
+
             <form method="GET">
                 <div class="grid4">
                     <div>
                         <label>Berat (kg)</label>
-                        <input type="number" name="berat" min="0" step="0.1" value="<?= aman($sim["berat"]) ?>">
+                        <input type="number" name="berat" min="20" max="300" step="0.1"
+                               placeholder="Contoh: 70"
+                               value="<?= $adaSimulasi ? aman($_GET["berat"]) : "" ?>" required>
                     </div>
                     <div>
                         <label>Tinggi (cm)</label>
-                        <input type="number" name="tinggi" min="0" step="0.1" value="<?= aman($sim["tinggi"]) ?>">
+                        <input type="number" name="tinggi" min="50" max="250" step="0.1"
+                               placeholder="Contoh: 170"
+                               value="<?= $adaSimulasi ? aman($_GET["tinggi"]) : "" ?>" required>
                     </div>
                     <div>
                         <label>Usia</label>
-                        <input type="number" name="usia" min="0" step="1" value="<?= aman($sim["usia"]) ?>">
+                        <input type="number" name="usia" min="5" max="120" step="1"
+                               placeholder="Contoh: 25"
+                               value="<?= $adaSimulasi ? aman($_GET["usia"]) : "" ?>" required>
                     </div>
                     <div>
                         <label>Gender</label>
-                        <select name="gender">
-                            <option value="1" <?= $sim["gender"] === 1 ? "selected" : "" ?>>Male</option>
-                            <option value="0" <?= $sim["gender"] === 0 ? "selected" : "" ?>>Female</option>
+                        <select name="gender" required>
+                            <option value="" <?= !$adaSimulasi ? "selected" : "" ?>>Pilih Gender</option>
+                            <option value="1" <?= ($adaSimulasi && $_GET["gender"] === "1") ? "selected" : "" ?>>Male</option>
+                            <option value="0" <?= ($adaSimulasi && $_GET["gender"] === "0") ? "selected" : "" ?>>Female</option>
                         </select>
                     </div>
                 </div>
@@ -537,18 +398,23 @@ select { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 7px;
             <h2>Daftar Rumus Saya</h2>
 
             <?php if (!$rumusList): ?>
-                <p class="empty">Belum ada rumus kalori. Silakan tambahkan rumus baru.</p>
+                <p class="empty">Belum ada rumus kalori. Silakan langsung klik Tambah Rumus di atas.</p>
             <?php endif; ?>
 
             <?php foreach ($rumusList as $r): ?>
                 <?php
-                    try {
-                        $hasil = round(hitungRumus($r["formulaExpression"], $sim), 1);
-                        $teksHasil = "Hasil simulasi: " . number_format($hasil, 1, ",", ".") . " kkal";
+                    if ($sim === null) {
+                        $teksHasil = "Hasil simulasi: isi data pengguna yang valid di atas lalu klik Hitung Semua Rumus.";
                         $hasilErr = false;
-                    } catch (InvalidArgumentException $e) {
-                        $teksHasil = "Rumus tidak dapat dihitung: " . $e->getMessage();
-                        $hasilErr = true;
+                    } else {
+                        try {
+                            $hasil = round(hitungRumus($r["formulaExpression"], $sim), 1);
+                            $teksHasil = "Hasil simulasi: " . number_format($hasil, 1, ",", ".") . " kkal";
+                            $hasilErr = false;
+                        } catch (InvalidArgumentException $e) {
+                            $teksHasil = "Rumus tidak dapat dihitung: " . $e->getMessage();
+                            $hasilErr = true;
+                        }
                     }
                 ?>
                 <div class="program">
