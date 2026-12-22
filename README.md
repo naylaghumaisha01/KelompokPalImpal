@@ -6,7 +6,7 @@ Kelas: **IF-48-03**
 Aplikasi web berbasis PHP dan MySQL untuk memantau konsumsi kalori, rekomendasi menu makanan, dan program latihan dengan dua peran utama (**User** dan **Trainer**).
 
 ## Anggota Kelompok
-1. **Nayla Ghumaisha** — `104012400012` (`@naylaghumaisha01`)
+1. **Nayla Ghumaisha** — `104012400012` 
 2. **Dillah Emeylia Putri** — `103012430061`
 3. **Muhammad Abid Muthi** — `103012400010`
 4. **Fadhlurrahman Azra** — `103012400127`
