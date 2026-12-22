@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CaloriMate - Search</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#EFE8D0;
+    --cream-dark:#E2DABC;
+    --green:#3B8F62;
+    --green-dark:#2F7A52;
+    --green-soft:#4EA878;
+    --tile:#6AAB87;
+    --text:#2F6B4A;
+    --muted:#7FA68C;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:var(--cream)}
+  body{
+    font-family:'Inter',sans-serif;background:var(--cream);color:var(--text);
+    min-height:100vh;
+  }
+  /* pola buah/daun halus di latar (sama dengan index.html) */
+  body::before{
+    content:"";position:fixed;inset:0;opacity:.3;pointer-events:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='none' stroke='%23b9b08a' stroke-width='1.2'%3E%3Cellipse cx='25' cy='28' rx='13' ry='10' transform='rotate(-20 25 28)'/%3E%3Cpath d='M80 20c10 8 12 22 4 32-10-2-16-14-4-32z'/%3E%3Ccircle cx='90' cy='90' r='11'/%3E%3Cpath d='M30 85c8-6 18-4 20 6-8 8-20 6-20-6z'/%3E%3C/g%3E%3C/svg%3E");
+  }
+  .app{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:22px 20px 60px;min-height:100vh}
+
+  /* ===== TOP BAR ===== */
+  .top{position:relative;text-align:center;padding:4px 0 0}
+  .back{
+    position:absolute;left:0;top:6px;width:36px;height:36px;border:none;background:none;
+    cursor:pointer;display:grid;place-items:center;border-radius:50%;
+  }
+  .back:hover{background:rgba(59,143,98,.12)}
+  .back svg{width:22px;height:22px;stroke:#222;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .logo{
+    font-family:'Playfair Display',serif;font-style:italic;color:var(--green);
+    font-size:36px;line-height:1.1;text-shadow:1px 2px 2px rgba(0,0,0,.15);
+  }
+  .logo span{font-style:normal;font-weight:600}
+  .tagline{font-size:8px;color:var(--green);font-family:'Playfair Display',serif;margin-top:2px}
+
+  /* ===== SEARCH BOX ===== */
+  .search{position:relative;margin-top:18px}
+  .search input{
+    width:100%;height:40px;border:1px solid #9cc3a4;border-radius:20px;
+    background:rgba(255,255,255,.5);padding:0 44px 0 18px;font-size:14px;color:var(--text);
+    font-family:inherit;outline:none;
+  }
+  .search input::placeholder{color:#6aa986}
+  .search input:focus{box-shadow:0 0 0 2px rgba(59,143,98,.25);border-color:var(--green)}
+  .search button{
+    position:absolute;right:6px;top:4px;width:32px;height:32px;border:none;background:none;
+    cursor:pointer;display:grid;place-items:center;border-radius:50%;
+  }
+  .search button svg{width:17px;height:17px;stroke:var(--green);fill:none;stroke-width:2;stroke-linecap:round}
+  .search .clear{right:36px;display:none}
+  .search .clear.show{display:grid}
+  .search .clear svg{width:14px;height:14px;stroke:#6aa986}
+
+  .view{display:none}
+  .view.active{display:block}
+
+  /* ===== DAFTAR HASIL ===== */
+  .count{font-size:11px;color:var(--muted);margin:16px 4px 0}
+  .list{display:grid;grid-template-columns:1fr;gap:22px;margin-top:16px}
+  .item{
+    background:none;border:none;text-align:left;cursor:pointer;font-family:inherit;color:var(--text);
+    display:block;width:100%;
+  }
+  .thumb{
+    position:relative;width:100%;aspect-ratio:2.05/1;border-radius:4px;overflow:hidden;
+    display:grid;place-items:center;font-size:64px;
+    box-shadow:0 3px 8px rgba(0,0,0,.1);transition:.15s;
+  }
+  .thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .item:hover .thumb{transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,.15)}
+  .item h4{font-size:13px;font-weight:600;margin-top:8px;line-height:1.25}
+  .item small{display:block;font-size:10px;color:var(--muted);font-weight:500;margin-top:2px}
+  mark{background:rgba(59,143,98,.22);color:inherit;border-radius:3px;padding:0 1px}
+
+  .empty{
+    text-align:center;font-weight:600;font-size:14px;line-height:1.4;color:var(--text);
+    margin:34px 20px 0;
+  }
+  .empty small{display:block;font-weight:400;font-size:11px;color:var(--muted);margin-top:8px}
+
+  /* ===== DETAIL ===== */
+  .hero{
+    position:relative;width:100%;aspect-ratio:1.5/1;border-radius:6px;overflow:hidden;margin-top:20px;
+    display:grid;place-items:center;font-size:110px;box-shadow:0 3px 10px rgba(0,0,0,.12);
+  }
+  .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .d-title{font-size:24px;font-weight:600;margin-top:12px;color:#7aa383;color:var(--text);opacity:.9}
+  .qty{display:flex;gap:12px;margin-top:10px}
+  .qty>*{flex:1;height:38px;border:1px solid var(--green);border-radius:19px;background:transparent;
+    font-family:inherit;font-size:13px;color:var(--text);outline:none;padding:0 16px}
+  .qty .num{display:flex;align-items:center;gap:8px;padding:0 6px 0 16px}
+  .qty .num span{font-size:13px}
+  .qty .num input{border:none;background:transparent;width:100%;height:100%;font:inherit;color:inherit;outline:none;padding:0;min-width:0}
+  .qty select{appearance:none;-webkit-appearance:none;cursor:pointer;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%233B8F62' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E") no-repeat right 14px center}
+  .qty .num:focus-within,.qty select:focus{box-shadow:0 0 0 2px rgba(59,143,98,.25)}
+  .save{
+    display:block;margin:12px auto 0;width:140px;height:36px;border:none;border-radius:18px;
+    background:#3D9167;color:#fff;font-weight:600;font-size:13px;cursor:pointer;font-family:inherit;
+    box-shadow:0 4px 8px rgba(0,0,0,.18);transition:.15s;
+  }
+  .save:hover{background:var(--green-dark);transform:translateY(-1px)}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:16px 18px;margin-top:20px}
+  .stat{
+    background:var(--tile);color:#fff;border-radius:20px;height:76px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+    box-shadow:0 3px 8px rgba(0,0,0,.1);
+  }
+  .stat b{font-size:12px;font-weight:500}
+  .stat strong{font-size:20px;font-weight:600}
+  .stat em{font-style:normal;font-size:11px;font-weight:500;opacity:.9;margin-left:2px}
+  .desc-t{font-size:22px;font-weight:600;margin-top:22px;opacity:.9}
+  .desc{font-size:12px;line-height:1.5;margin-top:8px;color:var(--text)}
+
+  .toast{
+    position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;pointer-events:none;
+    background:#2F6B4A;color:#fff;font-size:12px;padding:10px 18px;border-radius:20px;z-index:20;
+    box-shadow:0 4px 12px rgba(0,0,0,.25);transition:.25s;max-width:90vw;text-align:center;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* layar lebih lebar */
+  @media (min-width:700px){
+    .app{max-width:640px;padding-top:32px}
+    .logo{font-size:46px}.tagline{font-size:10px}
+    .search input{height:46px;font-size:15px;border-radius:23px}
+    .search button{top:6px}
+    .list{grid-template-columns:1fr 1fr;gap:26px 22px}
+    .item h4{font-size:14px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="top">
+    <button class="back" id="btnBack" aria-label="Kembali">
+      <svg viewBox="0 0 24 24"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+    </button>
+    <div class="logo">Calori<span> Mate</span></div>
+    <div class="tagline">Care yourself like CaloriMate do</div>
+  </div>
+
+  <form class="search" id="searchForm" autocomplete="off">
+    <input type="text" id="q" placeholder="Search" aria-label="Cari makanan">
+    <button type="button" class="clear" id="btnClear" aria-label="Hapus"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <button type="submit" aria-label="Cari"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+  </form>
+
+  <!-- DAFTAR HASIL / TIDAK DITEMUKAN -->
+  <section id="vList" class="view active">
+    <div class="count" id="count"></div>
+    <div class="list" id="list"></div>
+    <div class="empty" id="empty" style="display:none"></div>
+  </section>
+
+  <!-- DETAIL MAKANAN -->
+  <section id="vDetail" class="view">
+    <div class="hero" id="hero"></div>
+    <h2 class="d-title" id="dTitle"></h2>
+    <div class="qty">
+      <label class="num"><span>±</span><input type="number" id="amount" value="100" min="1" step="1" aria-label="Jumlah"></label>
+      <select id="unit" aria-label="Satuan">
+        <option value="1">gram/gr</option>
+        <option value="1000">kilogram/kg</option>
+        <option value="100">ons</option>
+      </select>
+    </div>
+    <div class="qty">
+      <select id="mealTime" aria-label="Waktu makan">
+        <option>Sarapan</option><option>Makan Siang</option><option>Makan Malam</option><option>Camilan</option>
+      </select>
+    </div>
+    <button class="save" id="btnSave">Simpan</button>
+    <a id="goHist" href="history.php" style="display:none;text-align:center;margin-top:10px;font-size:12px;color:var(--green);font-weight:600;text-decoration:underline">Lihat riwayat konsumsi</a>
+    <div class="stats">
+      <div class="stat"><b>Calori</b><strong><span id="sCal">0</span><em>kkal</em></strong></div>
+      <div class="stat"><b>Fat</b><strong><span id="sFat">0</span><em>g</em></strong></div>
+      <div class="stat"><b>Carb</b><strong><span id="sCarb">0</span><em>g</em></strong></div>
+      <div class="stat"><b>Protein</b><strong><span id="sPro">0</span><em>g</em></strong></div>
+    </div>
+    <h3 class="desc-t">Deskripsi</h3>
+    <p class="desc" id="dDesc"></p>
+  </section>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================================
+   DATA MAKANAN  (nilai gizi per 100 gram — contoh/perkiraan)
+   Ganti/tambah sesuai data asli. Foto opsional: images/food-<id>.jpg
+   (jika tidak ada, tampil emoji).
+   ===================================================================== */
+const FOODS = [
+  {id:'ayam-goreng', name:'Ayam Goreng', alias:'fried chicken', emoji:'🍗', bg:'#8a4a2b,#3d1d10', cal:260, fat:14.55, carb:10.76, pro:21.93,
+   desc:'Komposisinya umumnya terdiri dari daging ayam, bumbu (bawang, garam, rempah), dan minyak goreng, dengan kandungan gizi utama berupa protein, lemak, dan sedikit karbohidrat.'},
+  {id:'ayam-goreng-tepung', name:'Ayam Goreng Tepung', alias:'fried chicken crispy', emoji:'🍗', bg:'#e4a23b,#b4521c', cal:290, fat:17.2, carb:14.8, pro:19.5,
+   desc:'Ayam yang dilumuri tepung berbumbu lalu digoreng hingga renyah. Kandungan karbohidrat dan lemaknya sedikit lebih tinggi dibanding ayam goreng biasa karena lapisan tepung dan minyak.'},
+  {id:'ayam-goreng-kecap', name:'Ayam Goreng Kecap', alias:'ayam kecap', emoji:'🍖', bg:'#7a3b22,#2f140b', cal:245, fat:12.4, carb:12.9, pro:20.1,
+   desc:'Ayam goreng yang dimasak dengan bumbu kecap manis, bawang, dan rempah. Rasa manis gurih berasal dari kecap, sehingga kandungan gula dan karbohidratnya sedikit lebih tinggi.'},
+  {id:'ayam-bakar', name:'Ayam Bakar', alias:'grilled chicken', emoji:'🍗', bg:'#c9702e,#6b3014', cal:215, fat:10.1, carb:4.2, pro:26.3,
+   desc:'Ayam yang dibumbui lalu dipanggang di atas bara. Lebih rendah lemak dibanding digoreng, dengan protein yang tinggi.'},
+  {id:'dada-ayam-rebus', name:'Dada Ayam Rebus', alias:'chicken breast boiled', emoji:'🍗', bg:'#e8c9a0,#b98a5b', cal:165, fat:3.6, carb:0, pro:31,
+   desc:'Dada ayam tanpa kulit yang direbus. Pilihan rendah lemak dan tinggi protein yang populer untuk program diet dan pembentukan otot.'},
+  {id:'sate-ayam', name:'Sate Ayam', alias:'chicken satay', emoji:'🍢', bg:'#b5622a,#5a2810', cal:225, fat:11.8, carb:9.5, pro:21.4,
+   desc:'Potongan daging ayam tusuk yang dibakar dan umumnya disajikan dengan bumbu kacang. Sumber protein yang baik, dengan tambahan lemak dari bumbu kacang.'},
+  {id:'soto-ayam', name:'Soto Ayam', alias:'chicken soup', emoji:'🍲', bg:'#f0cf5a,#c68a1d', cal:75, fat:3.1, carb:5.4, pro:6.2,
+   desc:'Sup berkuah kuning berisi suwiran ayam, bihun, telur, dan taburan bawang goreng. Relatif rendah kalori per porsi kuah.'},
+  {id:'nasi-putih', name:'Nasi Putih', alias:'rice', emoji:'🍚', bg:'#f4efe0,#d8cfae', cal:130, fat:0.3, carb:28.2, pro:2.7,
+   desc:'Beras yang dimasak dengan air. Sumber utama karbohidrat dan energi, dengan kandungan lemak yang sangat rendah.'},
+  {id:'nasi-goreng', name:'Nasi Goreng', alias:'fried rice', emoji:'🍛', bg:'#c2772f,#7a4318', cal:185, fat:7.4, carb:24.6, pro:5.2,
+   desc:'Nasi yang digoreng dengan bumbu bawang, kecap, dan minyak, sering ditambah telur atau ayam. Kaya karbohidrat dengan lemak dari minyak penggorengan.'},
+  {id:'mie-goreng', name:'Mie Goreng', alias:'fried noodle', emoji:'🍜', bg:'#d89a3a,#8a5316', cal:190, fat:8.2, carb:25.1, pro:4.9,
+   desc:'Mie yang digoreng dengan bumbu dan sayuran. Sumber karbohidrat dengan kandungan lemak sedang dari minyak.'},
+  {id:'bakso', name:'Bakso', alias:'meatball', emoji:'🍡', bg:'#caa27a,#7d5a3a', cal:202, fat:11.5, carb:9.8, pro:14.2,
+   desc:'Bola daging olahan dari daging sapi dan tepung tapioka yang biasanya disajikan dengan kuah kaldu. Mengandung protein dan lemak dalam jumlah seimbang.'},
+  {id:'telur-rebus', name:'Telur Rebus', alias:'egg boiled', emoji:'🥚', bg:'#f7eed3,#e4cf93', cal:155, fat:10.6, carb:1.1, pro:12.6,
+   desc:'Telur ayam yang direbus matang. Sumber protein lengkap, vitamin B12, dan kolin, dengan karbohidrat yang sangat rendah.'},
+  {id:'telur-dadar', name:'Telur Dadar', alias:'omelette fried egg', emoji:'🍳', bg:'#f2d04a,#d79a1a', cal:190, fat:14.5, carb:1.4, pro:13.1,
+   desc:'Telur kocok yang digoreng dengan sedikit minyak. Kandungan lemaknya lebih tinggi dari telur rebus karena minyak penggorengan.'},
+  {id:'tempe-goreng', name:'Tempe Goreng', alias:'fried tempeh', emoji:'🟫', bg:'#c8963c,#7e5a1c', cal:335, fat:24.6, carb:12.5, pro:18.3,
+   desc:'Tempe fermentasi kedelai yang digoreng. Kaya protein nabati dan serat, namun menyerap minyak sehingga kalorinya meningkat.'},
+  {id:'tahu-goreng', name:'Tahu Goreng', alias:'fried tofu', emoji:'🟨', bg:'#e6b84f,#b07d1b', cal:271, fat:20.2, carb:8.1, pro:16.8,
+   desc:'Tahu yang digoreng hingga kuning kecokelatan. Sumber protein nabati, dengan lemak yang bertambah dari minyak goreng.'},
+  {id:'gado-gado', name:'Gado-gado', alias:'salad sayur', emoji:'🥗', bg:'#8cb86a,#4d7d33', cal:137, fat:7.6, carb:12.9, pro:6.1,
+   desc:'Sayuran rebus, tahu, tempe, dan telur yang disiram bumbu kacang. Mengandung serat, protein nabati, dan lemak sehat dari kacang.'},
+  {id:'salmon-panggang', name:'Salmon Panggang', alias:'salmon grilled fish ikan', emoji:'🐟', bg:'#f19a7b,#c25b3c', cal:206, fat:12.3, carb:0, pro:22.1,
+   desc:'Ikan salmon yang dipanggang. Kaya asam lemak omega-3, protein tinggi, dan hampir tanpa karbohidrat.'},
+  {id:'pisang', name:'Pisang', alias:'banana buah', emoji:'🍌', bg:'#f6e06a,#d8a928', cal:89, fat:0.3, carb:22.8, pro:1.1,
+   desc:'Buah sumber energi cepat yang kaya kalium dan vitamin B6. Karbohidratnya sebagian besar berupa gula alami.'},
+  {id:'apel', name:'Apel', alias:'apple buah', emoji:'🍎', bg:'#e0645a,#a22d2d', cal:52, fat:0.2, carb:13.8, pro:0.3,
+   desc:'Buah rendah kalori dengan serat pektin dan vitamin C. Cocok sebagai camilan sehat.'},
+  {id:'alpukat', name:'Alpukat', alias:'avocado buah', emoji:'🥑', bg:'#9fc46a,#4f7a2a', cal:160, fat:14.7, carb:8.5, pro:2,
+   desc:'Buah dengan lemak tak jenuh tunggal yang tinggi, serat, dan kalium. Padat kalori namun lemaknya tergolong lemak sehat.'}
+];
+
+/* ===================== HELPER ===================== */
+const $ = id => document.getElementById(id);
+const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim();
+const esc  = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt  = n => (Math.round(n*100)/100).toLocaleString('id-ID',{maximumFractionDigits:2});
+const params = new URLSearchParams(location.search);
+let current = null;
+
+function showView(v){
+  $('vList').classList.toggle('active', v === 'list');
+  $('vDetail').classList.toggle('active', v === 'detail');
+  window.scrollTo({top:0});
+}
+
+/* Gambar makanan: coba images/food-<id>.jpg, kalau tidak ada tampil emoji + gradasi */
+function paintArt(el, f){
+  const [c1,c2] = f.bg.split(',');
+  el.style.background = `linear-gradient(150deg,${c1},${c2})`;
+  el.textContent = f.emoji;
+  const img = new Image(); img.alt = f.name;
+  img.onload = () => { el.textContent = ''; el.appendChild(img); };
+  img.src = `images/food-${f.id}.jpg`;
+}
+
+function highlight(name, q){
+  if (!q) return esc(name);
+  const words = norm(q).split(/\s+/).filter(Boolean);
+  const n = norm(name);
+  const mask = new Array(name.length).fill(false);
+  words.forEach(w => { let i = -1; while ((i = n.indexOf(w, i+1)) !== -1) for (let k=i;k<i+w.length;k++) mask[k]=true; });
+  let out = '', open = false;
+  for (let i=0;i<name.length;i++){
+    if (mask[i] && !open){ out += '<mark>'; open = true; }
+    if (!mask[i] && open){ out += '</mark>'; open = false; }
+    out += esc(name[i]);
+  }
+  return out + (open ? '</mark>' : '');
+}
+
+/* ===================== PENCARIAN ===================== */
+function search(q){
+  const words = norm(q).split(/\s+/).filter(Boolean);
+  if (!words.length) return FOODS;
+  return FOODS
+    .filter(f => { const hay = norm(f.name + ' ' + f.alias); return words.every(w => hay.includes(w)); })
+    .sort((a,b) => {
+      const sa = norm(a.name).startsWith(words[0]) ? 0 : 1, sb = norm(b.name).startsWith(words[0]) ? 0 : 1;
+      return sa - sb;
+    });
+}
+
+function renderList(){
+  const q = $('q').value;
+  $('btnClear').classList.toggle('show', q.length > 0);
+  const res = search(q);
+  const list = $('list');
+  list.innerHTML = '';
+  if (!res.length){
+    $('count').textContent = '';
+    $('empty').style.display = 'block';
+    $('empty').innerHTML = `Sorry, ${esc(q.trim())} nutrition facts isn't<br>available yet<small>Coba kata kunci lain, misalnya “ayam”, “nasi”, atau “telur”.</small>`;
+    return;
+  }
+  $('empty').style.display = 'none';
+  $('count').textContent = q.trim() ? `${res.length} hasil untuk “${q.trim()}”` : `Semua makanan (${res.length})`;
+  res.forEach(f => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'item';
+    b.innerHTML = `<div class="thumb"></div><h4>${highlight(f.name, q)}</h4><small>${f.cal} kkal / 100 gr</small>`;
+    paintArt(b.querySelector('.thumb'), f);
+    b.onclick = () => openDetail(f.id);
+    list.appendChild(b);
+  });
+}
+
+/* ===================== DETAIL ===================== */
+function calc(){
+  if (!current) return;
+  const grams = (parseFloat($('amount').value) || 0) * parseFloat($('unit').value);
+  const k = grams / 100;
+  $('sCal').textContent  = fmt(current.cal  * k);
+  $('sFat').textContent  = fmt(current.fat  * k);
+  $('sCarb').textContent = fmt(current.carb * k);
+  $('sPro').textContent  = fmt(current.pro  * k);
+}
+
+function openDetail(id, push = true){
+  current = FOODS.find(f => f.id === id);
+  if (!current) return;
+  $('dTitle').textContent = current.name;
+  $('dDesc').textContent  = current.desc;
+  $('amount').value = 100; $('unit').value = '1';
+  paintArt($('hero'), current);
+  calc();
+  showView('detail');
+  if (push) history.pushState({view:'detail', id}, '');
+}
+
+function backToList(){
+  current = null;
+  showView('list');
+  renderList();
+}
+
+/* ===================== EVENT ===================== */
+$('q').addEventListener('input', () => { if ($('vDetail').classList.contains('active')) backToList(); else renderList(); });
+$('searchForm').addEventListener('submit', e => {
+  e.preventDefault();
+  if ($('vDetail').classList.contains('active')) backToList(); else renderList();
+  $('q').blur();
+});
+$('btnClear').onclick = () => { $('q').value = ''; $('q').focus(); backToList(); };
+$('amount').addEventListener('input', calc);
+$('unit').addEventListener('change', calc);
+
+$('btnBack').onclick = () => {
+  if ($('vDetail').classList.contains('active')) { history.state && history.state.view === 'detail' ? history.back() : backToList(); }
+  else {
+    const u = params.get('user');
+    location.href = 'index.html?view=home' + (u ? '&user=' + encodeURIComponent(u) : '');
+  }
+};
+window.addEventListener('popstate', () => { if ($('vDetail').classList.contains('active')) backToList(); });
+
+// Waktu makan otomatis menurut jam sekarang (bisa diubah)
+(function(){ const h = new Date().getHours();
+  $('mealTime').value = h < 10 ? 'Sarapan' : h < 15 ? 'Makan Siang' : h < 21 ? 'Makan Malam' : 'Camilan'; })();
+
+// Simpan -> riwayat konsumsi (tabel riwayat_konsumsi lewat simpan_konsumsi.php)
+$('btnSave').onclick = async () => {
+  if (!current) return;
+  const grams = (parseFloat($('amount').value) || 0) * parseFloat($('unit').value);
+  if (grams <= 0) { toast('Jumlah harus lebih dari 0'); return; }
+  const btn = $('btnSave'); btn.disabled = true;
+  try {
+    const res = await fetch('simpan_konsumsi.php', {
+      method: 'POST', credentials: 'same-origin',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({name: current.name, grams, mealTime: $('mealTime').value, cal: current.cal})
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 401 || res.status === 403) {
+      toast(data.message || 'Silakan login sebagai User dulu.');
+      setTimeout(() => location.href = 'index.html?msg=' + encodeURIComponent('Silakan login sebagai User untuk menyimpan konsumsi.'), 1600);
+    } else {
+      toast(data.message || 'Gagal menyimpan.');
+      if (data.ok) $('goHist').style.display = 'block';
+    }
+  } catch (e) {
+    toast('Tidak bisa terhubung ke server.');
+  }
+  btn.disabled = false;
+};
+
+let tt;
+function toast(msg){
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+/* ===================== INIT ===================== */
+// search.html?q=ayam  → langsung tampilkan hasil. Tanpa q → fokus ke kolom cari & tampil semua.
+$('q').value = params.get('q') || '';
+renderList();
+if (!params.get('q')) $('q').focus();
+</script>
+</body>
+</html>
