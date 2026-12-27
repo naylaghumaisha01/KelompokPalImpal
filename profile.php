@@ -12,6 +12,7 @@ ui_head("Profile"); ?>
   <h1 class="title"><?= e($u["username"]) ?></h1>
   <nav class="list">
     <a href="edit_profil_user.php">Edit Profile</a>
+    <a href="program_saya.php">Program Latihan</a>
     <a href="history.php">History and Statistics</a>
     <a href="download_data.php">Download Data</a>
     <a href="info.php?p=language">Language</a>

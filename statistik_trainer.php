@@ -17,8 +17,8 @@ $jmlRumus   = hitung($conn, "SELECT COUNT(*) FROM rumus_kalori WHERE trainerID =
 $jmlMenu    = hitung($conn, "SELECT COUNT(*) FROM rekomendasi_menu WHERE trainerID = ?", $trainerID);
 
 $jmlPeserta = hitung($conn,
-    "SELECT COUNT(DISTINCT h.userID)
-     FROM riwayat_latihan h JOIN program_latihan p ON p.programID = h.programID
+    "SELECT COUNT(DISTINCT d.userID)
+     FROM program_diikuti d JOIN program_latihan p ON p.programID = d.programID
      WHERE p.trainerID = ?", $trainerID);
 $jmlSesi = hitung($conn,
     "SELECT COUNT(*)
@@ -31,9 +31,9 @@ $totalBakar = hitung($conn,
 
 // Program terpopuler
 $st = $conn->prepare(
-    "SELECT p.nama_program, COUNT(DISTINCT h.userID) AS peserta
+    "SELECT p.nama_program, COUNT(DISTINCT d.userID) AS peserta
      FROM program_latihan p
-     LEFT JOIN riwayat_latihan h ON h.programID = p.programID
+     LEFT JOIN program_diikuti d ON d.programID = p.programID
      WHERE p.trainerID = ?
      GROUP BY p.programID, p.nama_program
      ORDER BY peserta DESC, p.nama_program ASC

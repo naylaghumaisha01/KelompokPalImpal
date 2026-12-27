@@ -22,6 +22,7 @@ Aplikasi web berbasis PHP dan MySQL untuk memantau konsumsi kalori, rekomendasi 
 - Registrasi dan edit profil user (`register_user.php`, `edit_profil_user.php`)
 - Dashboard dan riwayat konsumsi (`dashboard.php`, `history.php`, `simpan_konsumsi.php`)
 - Rekomendasi menu makanan dan program latihan (`rekomendasi_menu.php`, `program_latihan.php`)
+- Mengikuti program latihan buatan Trainer (`program_saya.php`, tabel `program_diikuti`); latihan dicatat di `history.php`
 - Pengaturan dan unduh data (`settings.php`, `download_data.php`)
 - Template tampilan user (`user_layout.php`)
 
@@ -40,8 +41,9 @@ Aplikasi web berbasis PHP dan MySQL untuk memantau konsumsi kalori, rekomendasi 
 - `dashboard.php`, `dashboard_backup.php`, `history.php`, `simpan_konsumsi.php`, `download_data.php` — aktivitas & konsumsi user
 - `rekomendasi_menu.php`, `program_latihan.php` — menu & program latihan
 - `register_trainer.php`, `akun_trainer.php`, `edit_profil_trainer.php`, `edit_profil_trainer_baru.php`, `trainer_layout.php` — akun & layout trainer
+- `rumus_helper.php` — evaluator rumus kalori (dipakai `kelola_rumus.php` dan `pantau_user.php`)
 - `kelola_makanan.php`, `kelola_rumus.php`, `pantau_user.php`, `peserta_program.php`, `statistik_trainer.php`, `kirim_notifikasi.php` — fitur manajemen trainer
-- `images/` — aset gambar (`BACA-SAYA.txt`, `exercise-1.jpg`, `exercise-2.jpg`, `exercise-3.jpg`, `meal-1.jpg`, `meal-2.jpg`, `meal-3.jpg`)
+- `images/` — foto makanan `food-<id>.jpg` (dipakai `search.html`, folder diatur lewat `IMG_DIR`) dan aset gambar (`BACA-SAYA.txt`, `exercise-1.jpg`, `exercise-2.jpg`, `exercise-3.jpg`, `meal-1.jpg`, `meal-2.jpg`, `meal-3.jpg`)
 - `uploads/` — berkas unggahan sertifikat trainer (`cert_6b0e8a2f1d12c6.84455187.jpg`, `cert_6b0e8ac9a31972.75694619.jpeg`)
 
 ## Cara Menjalankan (XAMPP)

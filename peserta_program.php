@@ -5,14 +5,12 @@ $trainerID = trainer_guard();
 // Ringkasan per program milik trainer
 $st = $conn->prepare(
     "SELECT p.programID, p.nama_program, p.target_kalori,
-            COUNT(h.exerciseHistoryID) AS sesi,
-            COUNT(DISTINCT h.userID) AS peserta,
-            COALESCE(SUM(h.kaloriTerbakar), 0) AS total_kalori,
-            MAX(h.tanggalLatihan) AS terakhir
+            (SELECT COUNT(*) FROM program_diikuti d WHERE d.programID = p.programID) AS peserta,
+            (SELECT COUNT(*) FROM riwayat_latihan h WHERE h.programID = p.programID) AS sesi,
+            (SELECT COALESCE(SUM(h.kaloriTerbakar), 0) FROM riwayat_latihan h WHERE h.programID = p.programID) AS total_kalori,
+            (SELECT MAX(h.tanggalLatihan) FROM riwayat_latihan h WHERE h.programID = p.programID) AS terakhir
      FROM program_latihan p
-     LEFT JOIN riwayat_latihan h ON h.programID = p.programID
      WHERE p.trainerID = ?
-     GROUP BY p.programID, p.nama_program, p.target_kalori
      ORDER BY peserta DESC, p.nama_program ASC"
 );
 $st->bind_param("i", $trainerID);
@@ -62,7 +60,7 @@ trainer_head("Peserta Program", "peserta");
         <thead>
             <tr>
                 <th>Program</th>
-                <th>Peserta</th>
+                <th>Peserta Terdaftar</th>
                 <th>Sesi</th>
                 <th>Total Kalori Terbakar</th>
                 <th>Latihan Terakhir</th>

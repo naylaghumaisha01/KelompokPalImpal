@@ -1,6 +1,6 @@
 -- =====================================================================
 -- CaloriMate - database.sql (Tugas Week 6, kelompok PalImpal)
--- 10 tabel hasil pemetaan class diagram -> MySQL/MariaDB (XAMPP)
+-- 11 tabel hasil pemetaan class diagram -> MySQL/MariaDB (XAMPP)
 --
 -- Cara pakai: phpMyAdmin -> tab Import -> pilih file ini.
 -- Aman dijalankan ulang (CREATE TABLE IF NOT EXISTS), data lama tidak dihapus.
@@ -12,6 +12,7 @@
 --   CatatanKonsumsi           -> riwayat_konsumsi
 --   ProgramLatihan            -> program_latihan
 --   Riwayat_Latihan           -> riwayat_latihan
+--   User mengikuti Program    -> program_diikuti  (relasi User *--* ProgramLatihan)
 --   RumusKalori               -> rumus_kalori
 --   RekomendasiMenu           -> rekomendasi_menu
 --   Detail_Rekomendasi_Menu   -> detail_rekomendasi_menu
@@ -138,6 +139,23 @@ CREATE TABLE IF NOT EXISTS riwayat_latihan (
     REFERENCES program_latihan(programID) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT chk_rlatihan_durasi CHECK (durasiMenit > 0),
   INDEX idx_rlatihan_user (userID, tanggalLatihan)
+) ENGINE=InnoDB;
+
+-- ---------------------------------------------------------------------
+-- 6b. Program_Diikuti: program latihan Trainer yang dipilih User
+--     (relasi banyak-ke-banyak User <-> Program_Latihan)
+--     Dipakai halaman Program Latihan (user) dan Peserta Program (trainer).
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS program_diikuti (
+  userID INT NOT NULL,
+  programID INT NOT NULL,
+  tanggalIkut TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (userID, programID),
+  CONSTRAINT fk_ikut_user FOREIGN KEY (userID)
+    REFERENCES users(id) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT fk_ikut_program FOREIGN KEY (programID)
+    REFERENCES program_latihan(programID) ON DELETE CASCADE ON UPDATE CASCADE,
+  INDEX idx_ikut_program (programID)
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------------------
